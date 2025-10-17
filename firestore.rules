@@ -1,0 +1,57 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {    
+    // Properties collection - users can only access their own properties
+    match /properties/{propertyId} {
+      allow read, write: if request.auth != null && 
+        request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.ownerId;
+    }
+    
+    // Investment metrics - tied to properties owned by the user
+    match /investment_metrics/{metricId} {
+      allow read, write: if request.auth != null && 
+        exists(/databases/$(database)/documents/properties/$(resource.data.propertyId)) &&
+        get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.ownerId == request.auth.uid;
+      allow create: if request.auth != null && 
+        exists(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)) &&
+        get(/databases/$(database)/documents/properties/$(request.resource.data.propertyId)).data.ownerId == request.auth.uid;
+    }
+    
+    // Market data - read-only for authenticated users, write for admin functions only
+    match /market_data/{marketId} {
+      allow read: if request.auth != null;
+      allow write: if false; // Only cloud functions can write market data
+    }
+    
+    // API call logs - users can only read their own logs
+    match /api_calls/{callId} {
+      allow read: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      allow write: if false; // Only cloud functions can write API logs
+    }
+    
+    // Property changes - users can read changes for their own properties
+    match /property_changes/{changeId} {
+      allow read: if request.auth != null && 
+        exists(/databases/$(database)/documents/properties/$(resource.data.propertyId)) &&
+        get(/databases/$(database)/documents/properties/$(resource.data.propertyId)).data.ownerId == request.auth.uid;
+      allow write: if false; // Only cloud functions can write property changes
+    }
+    
+    // Legacy portfolio collection - removed since we're starting fresh
+    
+    // User profiles
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+    
+    // Data validation is handled by TypeScript interfaces and Cloud Functions
+    
+    // Deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+} 

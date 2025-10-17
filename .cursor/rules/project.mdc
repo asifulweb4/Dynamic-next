@@ -1,0 +1,109 @@
+---
+alwaysApply: true
+---
+# Dynamic Next.js Rental Property Platform
+
+## Project Overview
+
+This is a Next.js application for rental property management with Firebase backend integration, featuring portfolio tracking, property search, and data visualization.
+
+## Core Development Principles
+
+- See `/docs/business/business-requirements.md` for Business requirements
+- See `/docs/business/screen-requirements.md` for UI specifications
+- See `/docs/architecture/class-diagram.md` for architecture
+- See `/docs/architecture/database-schema.md` for Firestore structure
+- See `/docs/architecture/api-integration.md` for RentCast API patterns
+
+### Code Quality & Architecture
+
+- **Focus on relevant code**: Only modify code directly related to the current task
+- **Preserve working patterns**: Avoid major architectural changes to features that work well unless explicitly requested
+- **Consider impact**: Always think about what other methods and areas might be affected by code changes
+- **Simple solutions first**: Always prefer simple, straightforward implementations
+- **No duplication**: Check for existing similar functionality before implementing new code
+- **Environment awareness**: Write code that works across dev, test, and prod environments
+
+### File Organization & Structure
+
+- **Maintain clean structure**: Follow the existing app/ directory structure
+- **Front End**: The frontend application is in the `app` directory
+- **Back End**: The backend application is in the `functions` directory
+
+### Technology Stack & Patterns
+
+- **Next.js 13+ App Router**: Use the app directory structure
+- **TypeScript**: All code should be properly typed
+- **Firebase**: Backend services (Firestore, Functions, Authentication)
+- **React Context**: State management via contexts (AuthContext, PortfolioContext, ApiContext)
+- **Custom hooks**: Reusable logic in `app/hooks/`
+- **Tailwind CSS**: For styling (based on globals.css)
+
+### Data & API Patterns
+
+- **No mocking in dev/prod**: Mocking is only for tests
+- **No stubbing/fake data**: Never add fake data patterns to dev/prod code
+- **Firebase integration**: Leverage Firebase and Google services
+- **Type safety**: Use proper TypeScript interfaces for all data structures
+- **3rd-party Services**: Cloud Functions should act as the proxy layer between the Frontend and external services
+- **Secrets**: Anything that uses a secret should be an API call by the Frontend to a Cloud Function
+- **DAO**: Cloud Functions should be used for any data access to firestore or other dbs
+
+### Component Guidelines
+
+- **UI Components**: Store reusable UI components in `app/components/ui/`
+- **Feature Components**: Feature-specific components in `app/components/`
+- **Context Usage**: Properly consume contexts (Auth, Portfolio, API)
+- **Loading States**: Use `LoadingScreen` component for consistent UX
+- **Error Handling**: Implement proper error boundaries and user feedback
+
+### Firebase Specific Rules
+
+- **Functions**: Backend logic in `functions/src/` with proper TypeScript
+- **Indexes**: Update `firestore.indexes.json` when adding new queries
+- **Authentication**: Use `AuthContext` for user state management
+- **Deployment**: Follow the `apphosting.yaml` configuration
+
+### Development Workflow
+
+- **Environment Files**: Never overwrite `.env` without asking and confirming first
+- **Scripts**: Avoid writing one-time scripts in files; prefer npm scripts or standalone utilities
+
+### API Integration
+
+- **Error Handling**: Implement consistent error handling across API calls
+- **Loading States**: Show appropriate loading indicators during API requests
+
+## File Naming Conventions
+
+- **Components**: PascalCase (e.g., `PropertyCard.tsx`)
+- **Hooks**: camelCase with `use` prefix (e.g., `useApiRequest.ts`)
+- **Services**: camelCase (e.g., `rentalProperty.ts`)
+- **Types**: camelCase (e.g., `property.ts`)
+- **Utils**: camelCase (e.g., `propertyConverter.ts`)
+
+## Import Organization
+
+1. React/Next.js imports
+2. Third-party library imports
+3. Internal components/hooks/services
+4. Type imports
+5. Relative imports
+
+## Common Patterns to Follow
+
+- Use the existing `useApiRequest` hook for API calls
+- Implement proper loading and error states
+- Follow the established context patterns
+- Use the existing utility functions in `app/utils/`
+- Maintain consistency with the current UI/UX patterns
+
+## What to Avoid
+
+- Major architectural changes without explicit request
+- Duplicate code patterns
+- Breaking existing working functionality
+- Adding unnecessary complexity
+- Ignoring TypeScript errors
+- Creating files over 300 lines without refactoring
+- Adding mock data to non-test environments
